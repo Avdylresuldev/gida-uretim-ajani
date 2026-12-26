@@ -1,0 +1,18 @@
+{% extends "taban.html" %}
+{% import "_parca.html" as p with context %}
+{% block baslik %}Rapor{% endblock %}
+{% block icerik %}
+<div class="bas"><h1>{{ ay | ay }} raporu</h1><div class="dugmeler yazma">{% for a in aylar if a != ay %}<a class="dugme acik" href="{{ url_for('rapor', ay=a) }}">{{ a | ay }}</a>{% endfor %}<a class="dugme acik" href="{{ url_for('rapor_excel', ay=ay) }}">Excel olarak indir</a></div></div>
+{% if not r.adet %}<p class="sayfa">Bu ay kayıt yok.</p>{% else %}
+<dl class="rakamlar">
+  <div><dt>İlk seferde uygun parti</dt><dd>%{{ (100 * r.uygun / r.adet) | round | int }}</dd><span>{{ r.adet }} partiden {{ r.uygun }}</span></div>
+  <div><dt>Fire</dt><dd>%{{ r.fire_yuzde | s }}</dd><span>{{ r.fire_kg | s }} kg</span></div>
+  <div><dt>Firenin maliyeti</dt><dd>{{ (r.fire_tl | round) | s }} TL</dd><span>{{ (r.sinir_ustu_tl | round) | s }} TL kısmı sınırın üstünde</span></div>
+  <div><dt>Açık iş</dt><dd>{{ acik }}</dd><span>{{ gorevler }} görev verildi, {{ geciken }} gecikti</span></div></dl>
+<div class="iki"><div class="sayfa"><h2>Günlük fire</h2>
+  {% set c = cizelge(r.gunler) %}<div class="serit cizelge" role="img" aria-label="Günlük fire yüzdesi"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline class="iz" points="{{ c.cizgi }}"/></svg>
+    {% for x, y, g, v in c.noktalar %}<span style="left:{{ x }}%;top:{{ y }}%;transform:translate(-50%,-135%)">%{{ v | s }}</span><span class="dk" style="left:{{ x }}%">{{ g[8:] | int }}</span>{% endfor %}</div><p class="serit-alti">Ayın günleri</p></div>
+  <div><div class="sayfa"><h2>Hatlara göre fire</h2><div class="cubuklar">{% for h, v in r.hatlar %}<span>{{ h }}</span><i style="width:{{ 100 * v / r.hatlar[0][1] if r.hatlar[0][1] else 0 }}%"></i><b>%{{ v | s }}</b>{% endfor %}</div></div>
+  <div class="sayfa"><h2>En sık sorunlar</h2><div class="cubuklar">{% for n, v in r.nedenler %}<span>{{ NEDEN[n] }}</span><i style="width:{{ 100 * v / r.nedenler[0][1] }}%"></i><b>{{ v }}</b>{% else %}<span>Sorun yok</span>{% endfor %}</div></div></div></div>
+<p class="kucuk">Yazdırmak için Ctrl ve P tuşlarına bas, menü kâğıda çıkmaz.</p>{% endif %}
+{% endblock %}

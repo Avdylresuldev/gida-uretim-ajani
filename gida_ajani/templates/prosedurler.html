@@ -1,0 +1,14 @@
+{% extends "taban.html" %}
+{% block baslik %}Prosedürler{% endblock %}
+{% block icerik %}
+<h1 style="max-width:none">Prosedürler</h1><p style="margin:12px 0 28px;max-width:70ch">Program her partiyi buradaki sınırlarla karşılaştırır. {% if ornek_var %}Örnek ürünlerin sınırları uydurmadır, kendi prosedüründeki değerleri yaz.{% endif %} Her değişiklik kimin yaptığıyla kaydedilir.</p>
+{% set yazar = kullanici.rol == 'yonetici' %}
+{% for p in prosedurler.values() %}<form method="post" class="sayfa"><div class="bas"><h2>{{ p.ad }}</h2><span class="kucuk">{{ p.kod }}</span></div>
+  <input type="hidden" name="kod" value="{{ p.kod }}"><input type="hidden" name="ad" value="{{ p.ad }}">
+  <div class="form">{% for a, ad in ALAN.items() %}<label>{{ ad }} <input name="{{ a }}" required inputmode="decimal" value="{{ (p[a] or 0) | s | replace('.', '') }}"{% if not yazar %} readonly{% endif %}></label>{% endfor %}
+    <label>Güvenlik stoğu, kg <input name="guvenlik" required inputmode="decimal" value="{{ (stoklar[p.kod] or 0) | s | replace('.', '') }}"{% if not yazar %} readonly{% endif %}></label></div>
+  {% if yazar %}<button style="margin-top:16px">Kaydet</button>{% endif %}
+  {% if gecmis[p.kod] %}<ul class="kucuk" style="margin-top:14px">{% for g in gecmis[p.kod] %}<li>{{ g.zaman }}, {{ g.kim }}: {{ g.olay }}</li>{% endfor %}</ul>{% endif %}</form>{% endfor %}
+{% if yazar %}<details class="sayfa"{% if not prosedurler %} open{% endif %}><summary>Yeni ürün ekle</summary><form method="post" style="margin-top:14px"><div class="form"><label>Ürün kodu <input name="kod" required maxlength="10"></label><label>Ürün adı <input name="ad" required></label>
+  {% for a, ad in ALAN.items() %}<label>{{ ad }} <input name="{{ a }}" required inputmode="decimal"></label>{% endfor %}<label>Güvenlik stoğu, kg <input name="guvenlik" required inputmode="decimal" value="0"></label></div><button style="margin-top:16px">Ekle</button></form></details>{% endif %}
+{% endblock %}

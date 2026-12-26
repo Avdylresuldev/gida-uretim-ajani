@@ -1,0 +1,48 @@
+{% macro kalem(stil='') %}<svg class="kalem" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="{{ stil }}"><path d="M14 20C36 1 82 0 95 32c9 36-24 65-56 66C9 98-6 66 5 36 14 13 47 3 80 11"/></svg>{% endmacro %}
+
+{# Fırının sıcaklık şeridi. Yeşil bant prosedürdeki aralıktır, kırmızı kalem sınır dışını çizer. #}
+{% macro sicaklik(k, p, aralik=none) %}
+{% set c = serit(k.sicaklik, p, aralik) %}
+<div class="serit" role="img" aria-label="{{ k.no }} kavurma sıcaklığı, sınır {{ c.alt }} ile {{ c.ust }} derece arası">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="bant" x="0" y="{{ c.bant[0] }}" width="100" height="{{ c.bant[1] - c.bant[0] }}"/><polyline class="iz" points="{{ c.cizgi }}"/></svg>
+  <span class="deger" style="top:{{ c.bant[0] }}%">{{ c.ust }} °C</span><span class="deger" style="top:{{ c.bant[1] }}%">{{ c.alt }} °C</span>
+  {% for x, d in c.dakikalar %}<span class="dk" style="left:{{ x }}%">{{ d }}. dk</span>{% endfor %}
+  {% if c.daire %}{{ kalem('left:%s%%;top:%s%%;width:%s%%;height:%s%%' | format(*c.daire)) }}{% endif %}
+</div>
+{% endmacro %}
+
+{% macro form(k, p, alanlar=()) %}
+<div class="kart"><b class="ad">Üretim formu, {{ k.no }}</b><dl>
+  {% for alan, ad, deger in [('hat', 'Hat ve tarih', k.hat ~ ', ' ~ (k.tarih | tarih)), ('giren_kg', 'Giren', (k.giren_kg | s) ~ ' kg'), ('cikan_kg', 'Çıkan', (k.cikan_kg | s) ~ ' kg'), ('fire_kg', 'Fire', (k.fire_kg | s) ~ ' kg, %' ~ (k.fire_yuzde | s)), ('nem', 'Nem', '%' ~ (k.nem | s) if k.nem is not none else 'boş'), ('dedektor', 'Metal dedektör', k.dedektor or 'boş'), ('operator', 'Operatör', k.operator or 'boş')] %}
+  <dt>{{ ad }}</dt><dd>{% if alan in alanlar %}<span class="cevre">{{ deger }}{{ kalem() }}</span>{% else %}{{ deger }}{% endif %}</dd>{% endfor %}</dl></div>
+{% endmacro %}
+
+{% macro kanit(x, sorun) %}
+{% if sorun.alan == 'sicaklik' and x.k.sicaklik %}<div>{{ sicaklik(x.k, x.p, sorun.aralik) }}<p class="serit-alti">Fırının yazdığı sıcaklık. Yeşil bölüm prosedürdeki aralık.</p></div>
+{% else %}{{ form(x.k, x.p, ['dedektor', 'nem', 'operator'] | select('in', x.k.bos_alanlar) | list if sorun.kod == 'eksik' else [sorun.alan]) }}{% endif %}
+{% endmacro %}
+
+{% macro is(i, acik=false, gorev={}, sayfada=false) %}
+<details class="is"{% if acik %} open{% endif %}>
+  <summary{% if sayfada %} class="konusuz"{% endif %}>{% if not sayfada %}<span class="konu">{{ i.konu }}{% if i.kayit %}, {{ i.kayit.p.ad }}{% endif %}</span>{% endif %}<span class="baslik">{{ i.baslik }}</span><span class="yap">{{ i.yap }}</span></summary>
+  <div class="ic{{ ' tek' if not i.kayit }}">
+    <p class="neden">{{ i.neden }}</p>
+    {% if i.kayit %}{{ kanit(i.kayit, i.sorun) }}{% endif %}
+    <div><h3>Ne yapmalı?</h3><ol class="adimlar">{% for a in i.adimlar %}<li>{{ a }}</li>{% endfor %}</ol>
+      {% if i.siparisler %}<p class="kucuk" style="margin-bottom:12px">Bu partide kullanılan {{ i.kayit.k.ham_parti }} şu siparişlere de girdi: {% for x in i.siparisler %}{{ x.no }} ({{ x.musteri }}, {{ x.durum }}){{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+      <div class="dugmeler">{% for ad, arac, girdi in i.dugmeler %}<form method="post" action="{{ url_for('onay_iste') }}"><input type="hidden" name="arac" value="{{ arac }}"><input type="hidden" name="girdi" value='{{ girdi | tojson }}'><button>{{ ad }}</button></form>{% endfor %}
+        {% if i.kayit and not sayfada %}<a class="dugme acik" href="{{ url_for('parti', no=i.konu) }}">Partiyi aç</a>{% endif %}</div></div>
+    {% if i.mesaj %}<details class="mesaj"><summary>Hazır mesajı gör, alıcı: {{ i.birim }}</summary><pre>{{ i.mesaj }}</pre>
+      <div class="dugmeler"><button type="button" data-kopyala>Mesajı kopyala</button><a class="dugme acik" href="{{ i.mailto }}">E-postada aç</a></div></details>{% endif %}
+    {% set v = gorev.get((i.konu, i.kod)) %}
+    {% if v %}<p class="gorev"><span class="{{ 'gec' if v.son_gun < gun else 'ver' }}">Görev {{ v.sorumlu }} üstünde, son gün {{ v.son_gun | tarih }}{% if v.son_gun < gun %}, gecikti{% endif %}</span></p>
+    {% else %}<form class="gorev" method="post" action="{{ url_for('gorev_ver') }}"><input type="hidden" name="konu" value="{{ i.konu }}"><input type="hidden" name="kod" value="{{ i.kod }}"><input type="hidden" name="baslik" value="{{ i.baslik }}">
+      <label>Görevi kime vereceksin? <input name="sorumlu" required value="{{ i.birim }}"></label><label class="kisa">Kaç gün içinde? <input type="number" name="gun" min="0" max="60" value="1"></label><button class="acik">Görev ver</button></form>{% endif %}
+  </div>
+</details>
+{% endmacro %}
+
+{% macro onaylar(liste) %}{% for o in liste %}
+<div class="bekleyen"><p><b>{{ o.ad }}: {{ o.girdi.parti_no or o.girdi.urun_kod }}{% if o.girdi.miktar_kg %}, {{ o.girdi.miktar_kg | s }} kg{% endif %}</b><br>{{ o.girdi.neden or o.girdi.gerekce }}. İsteyen: {{ o.isteyen }}, {{ o.zaman }}.</p>
+  {% if kullanici.rol == 'yonetici' %}<form method="post" action="{{ url_for('onay', kimlik=o.id) }}"><button name="karar" value="evet">Onayla</button><button name="karar" value="hayır" class="acik">Reddet</button></form>{% else %}<span>Yönetici onayı bekliyor</span>{% endif %}</div>
+{% endfor %}{% endmacro %}

@@ -1,0 +1,16 @@
+{% extends "taban.html" %}
+{% import "_parca.html" as p_ with context %}
+{% block baslik %}{{ k.no }}{% endblock %}
+{% block icerik %}
+<div class="bas"><h1>{{ k.no }}, {{ p.ad }}</h1>{% if x.durum == 'bloke' %}<span class="durum sorun">Durduruldu, kullanılamaz</span>{% elif not x.sorunlar %}<span class="durum onayli">Prosedüre uygun</span>{% endif %}</div>
+{% if isler %}<div class="isler" style="margin-bottom:20px">{% for i in isler %}{{ p_.is(i, acik=true, gorev=gorev, sayfada=true) }}{% endfor %}</div>{% endif %}
+{% if x.acik and x.acik[0].kod != 'metal' %}<form class="sayfa" method="post" action="{{ url_for('parti_kabul', no=k.no) }}"><h2>Sorunu biliyorum, kabul ediyorum</h2>
+  <label style="margin:12px 0">Neden? Bu yazı denetimde görünür. <input name="neden" required minlength="5"></label><button class="acik">Nedeniyle kabul et</button></form>{% endif %}
+{% if x.kabul %}<p class="bildirim">Kabul eden {{ x.kabul }}</p>{% endif %}
+<div class="iki"><div>
+  {% if k.sicaklik and not (x.acik and x.acik[0].alan == 'sicaklik') %}<div class="sayfa"><h2 style="margin-bottom:16px">Kavurma sıcaklığı</h2>{{ p_.sicaklik(k, p, (x.sorunlar | selectattr('alan', 'eq', 'sicaklik') | map(attribute='aralik') | list + [none])[0]) }}<p class="serit-alti">Yeşil bölüm {{ p.ad }} prosedüründeki aralık: {{ p.sicak_alt | s }} ile {{ p.sicak_ust | s }} °C.</p></div>{% endif %}
+  <div class="sayfa"><h2>Geçmiş</h2><ul class="kucuk" style="margin-top:10px">{% for g in gecmis %}<li>{{ g.zaman }}, {{ g.kim }}: {{ g.olay }}</li>{% endfor %}</ul></div></div>
+  <div>{{ p_.form(k, p, x.sorunlar | map(attribute='alan') | list) }}
+  <div class="sayfa" style="margin-top:20px"><h2>İzlenebilirlik</h2><p style="margin-top:10px">{% if k.ham_parti %}Ham parti: {{ k.ham_parti }}{% else %}Ham parti yazılmamış.{% endif %}</p>
+    {% if siparisler %}<ul style="margin-top:8px">{% for y in siparisler %}<li>{{ y.no }}, {{ y.musteri }}: {{ y.kg | s }} kg, {{ y.durum }}</li>{% endfor %}</ul>{% endif %}</div></div></div>
+{% endblock %}

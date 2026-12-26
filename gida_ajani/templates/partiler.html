@@ -1,0 +1,10 @@
+{% extends "taban.html" %}
+{% block baslik %}Partiler{% endblock %}
+{% block icerik %}
+<div class="bas"><h1>Partiler</h1><div class="dugmeler"><a class="dugme acik" href="{{ url_for('sablon') }}">Boş şablonu indir</a></div></div>
+<div class="sayfa kaydir"><table class="tablo"><tr><th>Parti</th><th>Ürün</th><th>Hat ve tarih</th><th class="sayi">Giren</th><th class="sayi">Fire</th><th class="sayi">Nem</th><th>Durum</th></tr>
+  {% for x in kayitlar %}<tr><td><a href="{{ url_for('parti', no=x.k.no) }}">{{ x.k.no }}</a></td><td>{{ x.p.ad }}</td><td>{{ x.k.hat }}, {{ x.k.tarih | tarih }}</td><td class="sayi">{{ x.k.giren_kg | s }} kg</td>
+    <td class="sayi{{ ' hata-yazi' if x.k.fire_yuzde > x.p.fire_ust }}">%{{ x.k.fire_yuzde | s }}</td><td class="sayi{{ ' hata-yazi' if x.k.nem is not none and x.k.nem > x.p.nem_ust }}">{{ '%' ~ (x.k.nem | s) if x.k.nem is not none else 'boş' }}</td>
+    <td>{% if x.durum == 'bloke' %}<span class="durum sorun">Durduruldu</span>{% elif x.acik %}<span class="durum sorun">{{ NEDEN[x.acik[0].kod] }}</span>{% elif x.kabul %}<span class="durum">Kabul edildi</span>{% else %}<span class="durum onayli">Uygun</span>{% endif %}</td></tr>
+  {% else %}<tr><td>Henüz kayıt yok.</td></tr>{% endfor %}</table></div>
+{% endblock %}

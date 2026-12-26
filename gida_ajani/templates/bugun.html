@@ -1,0 +1,19 @@
+{% extends "taban.html" %}
+{% import "_parca.html" as p with context %}
+{% block icerik %}
+<div class="acilis">
+  <div>{% if isler %}<h1>Bugün {{ isler | length }} iş var</h1><p>En önemlisi en üstte. {{ toplam }} partinin {{ uygun }} tanesinde sorun yok.</p>
+    {% elif toplam %}<h1>Yapılacak iş yok</h1><p>{{ toplam }} partinin hepsi prosedüre uygun.</p>
+    {% else %}<h1>Üretim kayıtlarını bırak</h1><p>Program her partiyi prosedürle karşılaştırır, sınırı aşanı gösterir.</p>{% endif %}</div>
+  <form class="yukle" action="{{ url_for('yukle') }}" method="post" enctype="multipart/form-data">
+    <label class="birak"><b>Üretim Excel'ini buraya bırak</b><span>Aynı parti numarası varsa kaydı güncellenir.</span>
+      <input type="file" name="dosya" accept=".xlsx" multiple required><button class="js-yok">Yükle</button></label></form>
+</div>
+{{ p.onaylar(onaylar) }}
+{% if ipucu %}<p class="ipucu">Dene: URT-315 için <a href="{{ url_for('ornek_duzeltilmis') }}">düzeltilmiş Excel'i indir</a>, sonra yukarıdaki kutuya bırak. O iş kendiliğinden kapanır.</p>{% endif %}
+{% if not toplam %}
+<div class="dugmeler"><a class="dugme" href="{{ url_for('prosedurler') }}">Önce ürün sınırlarını gir</a><a class="dugme acik" href="{{ url_for('sablon') }}">Boş Excel şablonunu indir</a>
+  <form action="{{ url_for('ornek') }}" method="post"><button class="acik">Örnek kayıtlarla dene</button></form></div>
+{% endif %}
+{% if isler %}<div class="isler">{% for i in isler %}{{ p.is(i, acik=loop.first, gorev=gorev) }}{% endfor %}</div>{% endif %}
+{% endblock %}

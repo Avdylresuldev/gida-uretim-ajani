@@ -1,0 +1,12 @@
+{% extends "taban.html" %}
+{% import "_parca.html" as p with context %}
+{% block baslik %}Sor{% endblock %}
+{% block icerik %}
+<h1 style="margin-bottom:20px">Ne bilmek istiyorsun?</h1>
+<form method="post" class="soru"><input name="soru" required maxlength="500" aria-label="Sorun" placeholder="Badem stoğu yetiyor mu?" autofocus><button>Sor</button></form>
+<form method="post" class="ornekler">{% for q in ('Badem stoğu yetiyor mu? Yetmiyorsa talep aç.', 'PRT-104 hangi siparişlere girdi?', 'Hangi hatta fire yüksek?', 'SIP-2001 ne durumda?') %}<button name="soru" value="{{ q }}">{{ q }}</button>{% endfor %}</form>
+{{ p.onaylar(onaylar) }}
+{% for c in gecmis %}<article class="cevap"><h2>{{ c.soru }}</h2><p>{{ c.cevap }}</p><ul>{% for a, ok in c.adimlar %}<li{% if not ok %} class="olmadi"{% endif %}>{{ ARAC.get(a, a) }}</li>{% endfor %}</ul></article>
+{% else %}<p class="kucuk">Cevaplar programdaki kayıtlardan gelir. Asistan veriyi kendisi değiştiremez, isteği yöneticinin onayına düşer.</p>{% endfor %}
+{% if okuma != 'Claude' %}<p class="kucuk" style="margin-top:20px">Şu an hazır kurallar cevap veriyor: stok, sipariş, parti ve fire sorularını anlar. Serbest sorular için Yönetim sayfasından Claude anahtarı girilir.</p>{% endif %}
+{% endblock %}

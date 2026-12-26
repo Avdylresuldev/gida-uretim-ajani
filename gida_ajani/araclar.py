@@ -85,10 +85,8 @@ def parti_izle(db: sqlite3.Connection, g: PartiGirdi) -> dict[str, Any]:
 
 
 def fire_raporu(db: sqlite3.Connection, _: BosGirdi) -> dict[str, Any]:
-    satirlar = db.execute(
-        "SELECT hat, SUM(giren_kg) giren, SUM(cikan_kg) cikan FROM uretim GROUP BY hat ORDER BY hat")
-    return {"hatlar": [{"hat": s["hat"], "fire_yuzde": round(100 * (1 - s["cikan"] / s["giren"]), 1)}
-                       for s in satirlar]}
+    satirlar = db.execute("SELECT hat, SUM(giren_kg) giren, SUM(fire_kg) fire FROM kayit GROUP BY hat ORDER BY hat")
+    return {"hatlar": [{"hat": s["hat"], "fire_yuzde": round(100 * s["fire"] / s["giren"], 1)} for s in satirlar]}
 
 
 def satinalma_talebi_ac(db: sqlite3.Connection, g: TalepGirdi) -> dict[str, Any]:
@@ -99,8 +97,10 @@ def satinalma_talebi_ac(db: sqlite3.Connection, g: TalepGirdi) -> dict[str, Any]
 
 
 def parti_bloke_et(db: sqlite3.Connection, g: BlokeGirdi) -> dict[str, Any]:
-    _tek(db, "SELECT * FROM parti WHERE no = ?", g.parti_no, "Parti")
-    db.execute("UPDATE parti SET durum = 'bloke' WHERE no = ?", (g.parti_no,))
+    """Ham partiyi (PRT) ya da üretim partisini (URT) kullanıma kapatır."""
+    tablo = "kayit" if g.parti_no.startswith("URT") else "parti"
+    _tek(db, f"SELECT * FROM {tablo} WHERE no = ?", g.parti_no, "Parti")
+    db.execute(f"UPDATE {tablo} SET durum = 'bloke' WHERE no = ?", (g.parti_no,))
     return {"parti_no": g.parti_no, "durum": "bloke", "neden": g.neden}
 
 
@@ -126,7 +126,7 @@ ARACLAR = {a.ad: a for a in [
     Arac("parti_bloke_et", "Bir partiyi kullanıma kapatır. Onay gerektirir.", BlokeGirdi, parti_bloke_et, True),
 ]}
 
-Onay = Callable[[str, dict[str, Any]], bool]
+Onay = Callable[[str, dict[str, Any]], bool | None]  # None: karar sonra verilecek, şimdilik bekliyor
 
 
 def calistir(db: sqlite3.Connection, ad: str, ham: dict[str, Any], onay: Onay) -> tuple[str, bool]:
@@ -136,9 +136,14 @@ def calistir(db: sqlite3.Connection, ad: str, ham: dict[str, Any], onay: Onay) -
             raise AracHatasi(f"Böyle bir araç yok: {ad}")
         arac = ARACLAR[ad]
         girdi = arac.girdi.model_validate(ham)
-        if arac.yazar and not onay(ad, girdi.model_dump()):
+        izin = onay(ad, girdi.model_dump()) if arac.yazar else True
+        if izin is None:
+            sonuc, hata = json.dumps({"durum": "onay bekliyor", "aciklama": "Henüz yapılmadı, yönetici onaylayınca "
+                                      "yapılacak."}, ensure_ascii=False), False
+        elif not izin:
             raise AracHatasi("Kullanıcı bu işlemi onaylamadı.")
-        sonuc, hata = json.dumps(arac.islev(db, girdi), ensure_ascii=False), False
+        else:
+            sonuc, hata = json.dumps(arac.islev(db, girdi), ensure_ascii=False), False
     except ValidationError as e:
         sorunlar = "; ".join(f"{'.'.join(map(str, h['loc']))}: {h['msg']}" for h in e.errors())
         sonuc, hata = f"Geçersiz girdi: {sorunlar}", True

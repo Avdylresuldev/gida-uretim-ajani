@@ -44,7 +44,8 @@ class KuralModeli:
             ilk = json.loads(sonuclar[0]["content"])
             liste = ", ".join(f"{s['no']} ({s['musteri']}, {s['kg']:g} kg, {s['durum']})"
                               for s in ilk["kullanildigi_siparisler"]) or "hiçbir sipariş"
-            ek = " Parti bloke edildi." if adim == 2 else ""
+            ek = (" Durdurma isteği yöneticinin onayına gitti." if son.get("durum") == "onay bekliyor"
+                  else " Parti bloke edildi.") if adim == 2 else ""
             return _metin(f"{parti} partisi {ilk['tedarikci']} firmasından geldi. Girdiği siparişler: {liste}.{ek}")
 
         if m := re.search(r"sip-\d+", soru):
@@ -67,7 +68,8 @@ class KuralModeli:
                 if adim == 1 and stok["eksik_kg"] > 0 and re.search(r"talep|satın", soru):
                     return _arac(adim, "satinalma_talebi_ac", urun_kod=kod, miktar_kg=stok["eksik_kg"],
                                  gerekce="Bekleyen sipariş ve güvenlik stoğu karşılanmıyor")
-                ek = f" {son['talep_id']} numaralı satın alma talebi açıldı." if "talep_id" in son else ""
+                ek = (f" {son['talep_id']} numaralı satın alma talebi açıldı." if "talep_id" in son else
+                      " Satın alma talebi yöneticinin onayına gitti." if "durum" in son else "")
                 return _metin(f"{stok['urun']}: serbest stok {stok['serbest_stok_kg']:g} kg, "
                               f"eksik {stok['eksik_kg']:g} kg.{ek}")
         return _metin("Bu demo stok, sipariş, parti ve fire sorularını biliyor.")

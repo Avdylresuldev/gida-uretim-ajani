@@ -1,0 +1,10 @@
+{% extends "taban.html" %}
+{% block baslik %}Görevler{% endblock %}
+{% block icerik %}
+<h1 style="margin-bottom:24px">{{ acik | length }} açık görev</h1>
+<div class="sayfa kaydir"><table class="tablo"><tr><th>İş</th><th>Sorumlu</th><th>Son gün</th><th></th></tr>
+{% for v in acik %}<tr><td><b>{{ v.konu }}</b>: {{ v.baslik }}</td><td>{{ v.sorumlu }}</td><td{% if v.son_gun < gun %} class="hata-yazi"{% endif %}>{{ v.son_gun | tarih }}{% if v.son_gun < gun %}, gecikti{% elif v.son_gun == gun %}, bugün{% endif %}</td>
+  <td class="sayi"><form method="post" action="{{ url_for('gorev_bitti', kimlik=v.id) }}"><button class="acik">Bitti</button></form></td></tr>
+{% else %}<tr><td>Açık görev yok. Bir işin altındaki “Görev ver” ile açılır.</td></tr>{% endfor %}</table></div>
+{% if biten %}<details class="sayfa"><summary>Biten görevler, {{ biten | length }}</summary><ul style="margin-top:12px">{% for v in biten %}<li>{{ v.konu }}: {{ v.baslik }}, {{ v.sorumlu }}, {{ v.bitti | tarih }}</li>{% endfor %}</ul></details>{% endif %}
+{% endblock %}

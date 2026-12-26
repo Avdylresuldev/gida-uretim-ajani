@@ -1,3 +1,6 @@
-mcp>=2.0
+flask>=3.0
+waitress>=3.0
+openpyxl>=3.1
 pydantic>=2.7
-anthropic>=1.0  # yalnızca gerçek modelle çalıştırırken gerekir
+anthropic>=1.0
+mcp>=2.0
