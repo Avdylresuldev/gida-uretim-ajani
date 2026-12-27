@@ -1,6 +1,6 @@
 # Üretim Asistanı
 
-https://github.com/user-attachments/assets/f2a839d1-db66-4a21-adf9-e96e016bce07
+https://github.com/user-attachments/assets/1362b70a-7f52-46b7-9d06-73d8271c8b46
 
 2 dakikalık Türkçe tanıtım. **Video sessiz başlar, sesi hoparlör simgesinden aç.** Konuşan ses bilgisayarla üretildi, videodaki firmalar, kişiler ve kayıtlar uydurma. Video açılmazsa [buradan indir](https://github.com/Avdylresuldev/gida-uretim-ajani/raw/main/docs/tanitim.mp4).
 
