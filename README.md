@@ -1,5 +1,9 @@
 # Üretim Asistanı
 
+https://github.com/user-attachments/assets/f2a839d1-db66-4a21-adf9-e96e016bce07
+
+2 dakikalık Türkçe tanıtım. **Video sessiz başlar, sesi hoparlör simgesinden aç.** Konuşan ses bilgisayarla üretildi, videodaki firmalar, kişiler ve kayıtlar uydurma. Video açılmazsa [buradan indir](https://github.com/Avdylresuldev/gida-uretim-ajani/raw/main/docs/tanitim.mp4).
+
 Gıda fabrikasının üretim kayıtlarını prosedürle karşılaştırır. **Sınırı aşan partiyi bulur, yanlış yeri fırın şeridinde ya da formda kırmızıyla gösterir, kimin ne yapacağını söyler.** Görev verir, onay ister, aylık raporu çıkarır.
 
 *Checks every production lot of a food plant against the procedure: roasting curve, moisture, metal detector, mass balance, waste. It marks the problem on the record itself, says what to do next, assigns the task and asks a person before anything changes. Runs on your own computer.*
